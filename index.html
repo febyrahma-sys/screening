@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuisioner Screening Mahasiswa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .question-card {
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        .result-card {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-blue-50 to-indigo-100 font-sans">
+  <div class="min-h-full flex flex-col"><!-- Header -->
+   <header class="bg-white shadow-sm border-b-2 border-indigo-200">
+    <div class="max-w-4xl mx-auto px-6 py-6">
+     <h1 id="app-title" class="text-3xl font-bold text-indigo-900 text-center">Kuisioner Screening Mahasiswa</h1>
+     <p id="subtitle" class="text-lg text-indigo-600 text-center mt-2">Identifikasi Minat, Nilai, dan Keterampilan Diri</p>
+    </div>
+   </header><!-- Main Content -->
+   <main class="flex-1 max-w-4xl mx-auto px-6 py-8 w-full"><!-- Welcome Screen -->
+    <div id="welcome-screen" class="text-center">
+     <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
+      <div class="text-6xl mb-4">
+       📋
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">Selamat Datang!</h2>
+      <p id="instruction-text" class="text-gray-600 mb-6 leading-relaxed">Jawab setiap pertanyaan dengan Ya atau Tidak untuk mengetahui minat, nilai, dan keterampilan dirimu.</p>
+      <div class="mb-6"><label for="student-name" class="block text-sm font-medium text-gray-700 mb-2">Nama Mahasiswa</label> <input type="text" id="student-name" class="w-full max-w-md mx-auto px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Masukkan nama lengkap">
+      </div><button id="start-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-8 py-3 rounded-lg transition-colors duration-200 shadow-md"> Mulai Kuisioner </button>
+     </div><!-- Info Cards -->
+     <div class="grid md:grid-cols-3 gap-6 mt-8">
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <div class="text-3xl mb-3">
+        🎯
+       </div>
+       <h3 class="font-bold text-gray-800 mb-2">Minat</h3>
+       <p class="text-sm text-gray-600">5 pertanyaan tentang hal-hal yang kamu sukai dan aktivitas favorit</p>
+      </div>
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <div class="text-3xl mb-3">
+        💎
+       </div>
+       <h3 class="font-bold text-gray-800 mb-2">Nilai</h3>
+       <p class="text-sm text-gray-600">5 pertanyaan tentang hal-hal yang kamu anggap penting dalam hidup</p>
+      </div>
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <div class="text-3xl mb-3">
+        ⚡
+       </div>
+       <h3 class="font-bold text-gray-800 mb-2">Keterampilan</h3>
+       <p class="text-sm text-gray-600">5 pertanyaan tentang kemampuan yang kamu miliki</p>
+      </div>
+     </div>
+    </div><!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden"><!-- Progress Bar -->
+     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <div class="flex justify-between items-center mb-2"><span class="text-sm font-medium text-gray-600">Progress</span> <span id="progress-text" class="text-sm font-medium text-indigo-600">1 / 15</span>
+      </div>
+      <div class="w-full bg-gray-200 rounded-full h-3">
+       <div id="progress-bar" class="progress-bar bg-indigo-600 h-3 rounded-full" style="width: 6.67%"></div>
+      </div>
+     </div><!-- Question Card -->
+     <div id="question-card" class="question-card bg-white rounded-xl shadow-lg p-8 mb-6">
+      <div class="text-center mb-6"><span id="category-badge" class="inline-block bg-indigo-100 text-indigo-800 text-sm font-medium px-3 py-1 rounded-full">Kategori Minat</span>
+      </div>
+      <h3 id="question-text" class="text-xl font-semibold text-gray-800 mb-8 leading-relaxed text-center"><!-- Question will be inserted here --></h3>
+      <div class="flex justify-center space-x-4"><button id="yes-btn" class="bg-green-500 hover:bg-green-600 text-white font-semibold px-8 py-4 rounded-lg transition-colors duration-200 shadow-md min-w-24"> Ya </button> <button id="no-btn" class="bg-red-500 hover:bg-red-600 text-white font-semibold px-8 py-4 rounded-lg transition-colors duration-200 shadow-md min-w-24"> Tidak </button>
+      </div>
+     </div>
+    </div><!-- Results Screen -->
+    <div id="results-screen" class="hidden">
+     <div class="result-card bg-white rounded-xl shadow-lg p-8 mb-6">
+      <div class="text-center mb-8">
+       <div class="text-6xl mb-4">
+        🎉
+       </div>
+       <h2 class="text-3xl font-bold text-gray-800 mb-2">Hasil Kuisioner</h2>
+       <p id="student-result-name" class="text-lg text-gray-600"></p>
+      </div><!-- Score Cards -->
+      <div class="grid md:grid-cols-3 gap-6 mb-8">
+       <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
+        <div class="text-3xl mb-2">
+         🎯
+        </div>
+        <h3 class="font-bold text-gray-800 mb-2">Minat</h3>
+        <div class="text-3xl font-bold text-blue-600" id="minat-score">
+         0
+        </div>
+        <div class="text-sm text-gray-600">
+         dari 5
+        </div>
+       </div>
+       <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg">
+        <div class="text-3xl mb-2">
+         💎
+        </div>
+        <h3 class="font-bold text-gray-800 mb-2">Nilai</h3>
+        <div class="text-3xl font-bold text-purple-600" id="nilai-score">
+         0
+        </div>
+        <div class="text-sm text-gray-600">
+         dari 5
+        </div>
+       </div>
+       <div class="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-lg">
+        <div class="text-3xl mb-2">
+         ⚡
+        </div>
+        <h3 class="font-bold text-gray-800 mb-2">Keterampilan</h3>
+        <div class="text-3xl font-bold text-green-600" id="keterampilan-score">
+         0
+        </div>
+        <div class="text-sm text-gray-600">
+         dari 5
+        </div>
+       </div>
+      </div><!-- Dominant Category -->
+      <div id="dominant-category" class="text-center p-6 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg mb-6">
+       <h3 class="text-xl font-bold mb-2">Kategori Dominan</h3>
+       <p id="dominant-text" class="text-lg"></p>
+      </div><!-- Detailed Analysis -->
+      <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+       <h3 class="text-xl font-bold text-gray-800 mb-4">📋 Analisis Detail</h3>
+       <div id="detailed-analysis" class="space-y-4"><!-- Detailed analysis will be displayed here -->
+       </div>
+      </div><!-- Action Buttons -->
+      <div class="flex justify-center space-x-4"><button id="save-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors duration-200 shadow-md"> 💾 Simpan Hasil </button> <button id="restart-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors duration-200 shadow-md"> 🔄 Mulai Lagi </button>
+      </div>
+     </div><!-- Saved Results -->
+     <div id="saved-results" class="bg-white rounded-xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Hasil Tersimpan</h3>
+      <div id="results-list" class="space-y-3"><!-- Saved results will be displayed here -->
+      </div>
+     </div>
+    </div><!-- Loading State -->
+    <div id="loading-state" class="hidden text-center py-8">
+     <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+     <p class="mt-2 text-gray-600">Menyimpan hasil...</p>
+    </div>
+   </main>
+  </div>
+  <script>
+        // Questions data with specific categorization
+        const questions = [
+            // Minat (1-5)
+            { category: 'minat', subcategory: 'akademik', text: 'Apakah kamu sering mencari tahu informasi atau berita terbaru tentang bidang tertentu (misalnya teknologi, seni, olahraga, atau bisnis) tanpa diminta?' },
+            { category: 'minat', subcategory: 'kreatif', text: 'Apakah kamu merasa waktu berlalu cepat saat melakukan aktivitas tertentu karena sangat menikmatinya?' },
+            { category: 'minat', subcategory: 'sosial', text: 'Apakah kamu pernah mengikuti komunitas, organisasi, atau kegiatan ekstrakurikuler yang sesuai dengan hobimu?' },
+            { category: 'minat', subcategory: 'pendidikan', text: 'Apakah kamu lebih suka menghabiskan waktu luang untuk belajar hal baru daripada hanya bersantai?' },
+            { category: 'minat', subcategory: 'karier', text: 'Apakah kamu sering membayangkan dirimu bekerja atau berkarier di bidang yang kamu sukai saat ini?' },
+            
+            // Nilai (6-10)
+            { category: 'nilai', subcategory: 'empati', text: 'Apakah kamu merasa tidak nyaman jika melihat orang lain kesulitan dan tidak membantunya?' },
+            { category: 'nilai', subcategory: 'perfeksionisme', text: 'Apakah kamu lebih memilih menyelesaikan tugas dengan hasil terbaik meskipun membutuhkan waktu lebih lama?' },
+            { category: 'nilai', subcategory: 'hubungan_sosial', text: 'Apakah kamu merasa penting untuk menjaga hubungan baik dengan keluarga dan teman-temanmu?' },
+            { category: 'nilai', subcategory: 'integritas', text: 'Apakah kamu selalu berusaha jujur meskipun dalam situasi yang sulit atau merugikanmu?' },
+            { category: 'nilai', subcategory: 'spiritualitas', text: 'Apakah kamu merasa perlu menyisihkan waktu untuk kegiatan spiritual atau refleksi diri secara rutin?' },
+            
+            // Keterampilan (11-15)
+            { category: 'keterampilan', subcategory: 'kepemimpinan', text: 'Apakah kamu sering diminta teman atau kelompokmu untuk memimpin atau mengkoordinasi suatu kegiatan?' },
+            { category: 'keterampilan', subcategory: 'komunikasi', text: 'Apakah kamu bisa menjelaskan ide atau konsep yang rumit kepada orang lain dengan cara yang mudah dipahami?' },
+            { category: 'keterampilan', subcategory: 'teknis', text: 'Apakah kamu mampu menyelesaikan masalah teknis (seperti mengoperasikan software, memperbaiki barang, atau membuat sesuatu) tanpa banyak bantuan orang lain?' },
+            { category: 'keterampilan', subcategory: 'problem_solving', text: 'Apakah kamu bisa tetap tenang dan mencari solusi saat menghadapi masalah mendadak atau situasi yang tidak terduga?' },
+            { category: 'keterampilan', subcategory: 'manajemen_waktu', text: 'Apakah kamu mampu mengatur waktu dengan baik sehingga bisa menyelesaikan beberapa tugas atau tanggung jawab dalam satu periode?' }
+        ];
+
+        // Subcategory mapping for detailed analysis
+        const subcategoryLabels = {
+            // Minat
+            'akademik': 'Minat Akademik',
+            'kreatif': 'Minat Kreatif',
+            'sosial': 'Minat Sosial',
+            'pendidikan': 'Minat Pendidikan',
+            'karier': 'Orientasi Karier',
+            
+            // Nilai
+            'empati': 'Nilai Empati',
+            'perfeksionisme': 'Nilai Kualitas',
+            'hubungan_sosial': 'Nilai Relasional',
+            'integritas': 'Nilai Integritas',
+            'spiritualitas': 'Nilai Spiritualitas',
+            
+            // Keterampilan
+            'kepemimpinan': 'Kepemimpinan',
+            'komunikasi': 'Komunikasi',
+            'teknis': 'Keterampilan Teknis',
+            'problem_solving': 'Problem Solving',
+            'manajemen_waktu': 'Manajemen Waktu'
+        };
+
+        // App state
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = { minat: 0, nilai: 0, keterampilan: 0 };
+        let subcategoryScores = {};
+        let studentName = '';
+        let savedResults = [];
+
+        // Default config
+        const defaultConfig = {
+            app_title: "Kuisioner Screening Mahasiswa",
+            subtitle: "Identifikasi Minat, Nilai, dan Keterampilan Diri",
+            instruction_text: "Jawab setiap pertanyaan dengan Ya atau Tidak untuk mengetahui minat, nilai, dan keterampilan dirimu."
+        };
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                savedResults = data;
+                renderSavedResults();
+            }
+        };
+
+        // Element SDK functions
+        async function onConfigChange(config) {
+            document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+            document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+            document.getElementById('instruction-text').textContent = config.instruction_text || defaultConfig.instruction_text;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["app_title", config.app_title || defaultConfig.app_title],
+                ["subtitle", config.subtitle || defaultConfig.subtitle],
+                ["instruction_text", config.instruction_text || defaultConfig.instruction_text]
+            ]);
+        }
+
+        // Initialize SDKs
+        async function initializeApp() {
+            try {
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange,
+                        mapToCapabilities,
+                        mapToEditPanelValues
+                    });
+                }
+
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.init(dataHandler);
+                    if (!result.isOk) {
+                        console.error("Failed to initialize data SDK");
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to initialize SDKs:", error);
+            }
+        }
+
+        // UI Functions
+        function showScreen(screenId) {
+            const screens = ['welcome-screen', 'quiz-screen', 'results-screen', 'loading-state'];
+            screens.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${currentQuestion + 1} / ${questions.length}`;
+        }
+
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.text;
+            
+            const categoryNames = {
+                'minat': 'Kategori Minat',
+                'nilai': 'Kategori Nilai',
+                'keterampilan': 'Kategori Keterampilan'
+            };
+            
+            document.getElementById('category-badge').textContent = categoryNames[question.category];
+            updateProgress();
+        }
+
+        function answerQuestion(answer) {
+            answers.push(answer);
+            
+            if (answer === 'ya') {
+                const question = questions[currentQuestion];
+                const category = question.category;
+                const subcategory = question.subcategory;
+                
+                scores[category]++;
+                
+                // Track subcategory scores
+                if (!subcategoryScores[subcategory]) {
+                    subcategoryScores[subcategory] = 0;
+                }
+                subcategoryScores[subcategory]++;
+            }
+            
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            showScreen('results-screen');
+            
+            document.getElementById('student-result-name').textContent = `Mahasiswa: ${studentName}`;
+            document.getElementById('minat-score').textContent = scores.minat;
+            document.getElementById('nilai-score').textContent = scores.nilai;
+            document.getElementById('keterampilan-score').textContent = scores.keterampilan;
+            
+            // Determine dominant category
+            const maxScore = Math.max(scores.minat, scores.nilai, scores.keterampilan);
+            let dominantCategory = '';
+            
+            if (scores.minat === maxScore) {
+                dominantCategory = 'Minat';
+            } else if (scores.nilai === maxScore) {
+                dominantCategory = 'Nilai';
+            } else {
+                dominantCategory = 'Keterampilan';
+            }
+            
+            document.getElementById('dominant-text').textContent = `${dominantCategory} (${maxScore}/5)`;
+            
+            // Generate detailed analysis
+            generateDetailedAnalysis();
+        }
+
+        function generateDetailedAnalysis() {
+            const analysisContainer = document.getElementById('detailed-analysis');
+            
+            // Find top subcategories for each main category
+            const minatSubcategories = getTopSubcategoriesByCategory('minat');
+            const nilaiSubcategories = getTopSubcategoriesByCategory('nilai');
+            const keterampilanSubcategories = getTopSubcategoriesByCategory('keterampilan');
+            
+            let analysisHTML = '';
+            
+            // Minat Analysis
+            if (minatSubcategories.length > 0) {
+                analysisHTML += `
+                    <div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                        <h4 class="font-bold text-blue-800 mb-2">🎯 Profil Minat</h4>
+                        <p class="text-blue-700">
+                            Mahasiswa menunjukkan minat tinggi dalam: 
+                            <strong>${minatSubcategories.map(sub => subcategoryLabels[sub]).join(', ')}</strong>
+                        </p>
+                    </div>
+                `;
+            }
+            
+            // Nilai Analysis
+            if (nilaiSubcategories.length > 0) {
+                analysisHTML += `
+                    <div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-400">
+                        <h4 class="font-bold text-purple-800 mb-2">💎 Profil Nilai</h4>
+                        <p class="text-purple-700">
+                            Nilai-nilai yang dipegang teguh: 
+                            <strong>${nilaiSubcategories.map(sub => subcategoryLabels[sub]).join(', ')}</strong>
+                        </p>
+                    </div>
+                `;
+            }
+            
+            // Keterampilan Analysis
+            if (keterampilanSubcategories.length > 0) {
+                analysisHTML += `
+                    <div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
+                        <h4 class="font-bold text-green-800 mb-2">⚡ Profil Keterampilan</h4>
+                        <p class="text-green-700">
+                            Keterampilan yang menonjol: 
+                            <strong>${keterampilanSubcategories.map(sub => subcategoryLabels[sub]).join(', ')}</strong>
+                        </p>
+                    </div>
+                `;
+            }
+            
+            // Generate recommendation
+            const recommendation = generateRecommendation(minatSubcategories, nilaiSubcategories, keterampilanSubcategories);
+            if (recommendation) {
+                analysisHTML += `
+                    <div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                        <h4 class="font-bold text-yellow-800 mb-2">💡 Rekomendasi Konseling</h4>
+                        <p class="text-yellow-700">${recommendation}</p>
+                    </div>
+                `;
+            }
+            
+            analysisContainer.innerHTML = analysisHTML || '<p class="text-gray-500 text-center">Tidak ada analisis khusus tersedia</p>';
+        }
+
+        function getTopSubcategoriesByCategory(category) {
+            const categorySubcategories = questions
+                .filter(q => q.category === category)
+                .map(q => q.subcategory);
+            
+            return categorySubcategories.filter(sub => subcategoryScores[sub] && subcategoryScores[sub] > 0);
+        }
+
+        function generateRecommendation(minat, nilai, keterampilan) {
+            const recommendations = [];
+            
+            // Specific combinations for recommendations
+            if (minat.includes('pendidikan') && keterampilan.includes('komunikasi')) {
+                recommendations.push('Mahasiswa cocok untuk bidang pendidikan dengan fokus pada pengembangan kemampuan mengajar dan presentasi.');
+            }
+            
+            if (nilai.includes('empati') && keterampilan.includes('kepemimpinan')) {
+                recommendations.push('Potensi besar dalam bidang konseling, manajemen SDM, atau pekerjaan sosial.');
+            }
+            
+            if (keterampilan.includes('teknis') && keterampilan.includes('problem_solving')) {
+                recommendations.push('Sangat sesuai untuk bidang teknologi, engineering, atau riset dan pengembangan.');
+            }
+            
+            if (nilai.includes('integritas') && keterampilan.includes('manajemen_waktu')) {
+                recommendations.push('Cocok untuk posisi manajerial atau bidang yang membutuhkan tanggung jawab tinggi.');
+            }
+            
+            if (minat.includes('kreatif') && nilai.includes('perfeksionisme')) {
+                recommendations.push('Berpotensi dalam bidang seni, desain, atau industri kreatif lainnya.');
+            }
+            
+            // Default recommendation based on dominant areas
+            if (recommendations.length === 0) {
+                if (minat.length > 0) {
+                    recommendations.push(`Fokuskan pengembangan pada area ${minat.map(m => subcategoryLabels[m]).join(' dan ')}.`);
+                }
+                if (keterampilan.length > 0) {
+                    recommendations.push(`Manfaatkan keterampilan ${keterampilan.map(k => subcategoryLabels[k]).join(' dan ')} untuk pengembangan karier.`);
+                }
+            }
+            
+            return recommendations.join(' ');
+        }
+
+        async function saveResults() {
+            if (savedResults.length >= 999) {
+                showToast("Batas maksimum 999 hasil telah tercapai. Silakan hapus beberapa hasil terlebih dahulu.", "error");
+                return;
+            }
+
+            showScreen('loading-state');
+            
+            const maxScore = Math.max(scores.minat, scores.nilai, scores.keterampilan);
+            let dominantCategory = '';
+            
+            if (scores.minat === maxScore) {
+                dominantCategory = 'Minat';
+            } else if (scores.nilai === maxScore) {
+                dominantCategory = 'Nilai';
+            } else {
+                dominantCategory = 'Keterampilan';
+            }
+            
+            const result = {
+                student_name: studentName,
+                minat_score: scores.minat,
+                nilai_score: scores.nilai,
+                keterampilan_score: scores.keterampilan,
+                total_score: scores.minat + scores.nilai + scores.keterampilan,
+                dominant_category: dominantCategory,
+                answers: answers.join(','),
+                completed_at: new Date().toISOString()
+            };
+            
+            if (window.dataSdk) {
+                const saveResult = await window.dataSdk.create(result);
+                if (saveResult.isOk) {
+                    showToast("Hasil berhasil disimpan!", "success");
+                } else {
+                    showToast("Gagal menyimpan hasil. Silakan coba lagi.", "error");
+                }
+            }
+            
+            showScreen('results-screen');
+        }
+
+        function renderSavedResults() {
+            const resultsList = document.getElementById('results-list');
+            
+            if (savedResults.length === 0) {
+                resultsList.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada hasil tersimpan</p>';
+                return;
+            }
+            
+            resultsList.innerHTML = savedResults.map(result => `
+                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <div class="font-semibold text-gray-800">${result.student_name}</div>
+                        <div class="text-sm text-gray-600">
+                            Minat: ${result.minat_score}/5 | Nilai: ${result.nilai_score}/5 | Keterampilan: ${result.keterampilan_score}/5
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            Dominan: ${result.dominant_category} | ${new Date(result.completed_at).toLocaleDateString('id-ID')}
+                        </div>
+                    </div>
+                    <button onclick="deleteResult('${result.__backendId}')" class="text-red-500 hover:text-red-700 text-sm font-medium">
+                        Hapus
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function deleteResult(backendId) {
+            const resultToDelete = savedResults.find(r => r.__backendId === backendId);
+            if (!resultToDelete) return;
+            
+            if (window.dataSdk) {
+                const deleteResult = await window.dataSdk.delete(resultToDelete);
+                if (deleteResult.isOk) {
+                    showToast("Hasil berhasil dihapus!", "success");
+                } else {
+                    showToast("Gagal menghapus hasil. Silakan coba lagi.", "error");
+                }
+            }
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            answers = [];
+            scores = { minat: 0, nilai: 0, keterampilan: 0 };
+            subcategoryScores = {};
+            studentName = '';
+            document.getElementById('student-name').value = '';
+            showScreen('welcome-screen');
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Event Listeners
+        document.getElementById('start-btn').addEventListener('click', () => {
+            const nameInput = document.getElementById('student-name');
+            studentName = nameInput.value.trim();
+            
+            if (!studentName) {
+                showToast("Silakan masukkan nama terlebih dahulu!", "error");
+                return;
+            }
+            
+            showScreen('quiz-screen');
+            displayQuestion();
+        });
+
+        document.getElementById('yes-btn').addEventListener('click', () => answerQuestion('ya'));
+        document.getElementById('no-btn').addEventListener('click', () => answerQuestion('tidak'));
+        document.getElementById('save-btn').addEventListener('click', saveResults);
+        document.getElementById('restart-btn').addEventListener('click', resetQuiz);
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9994979581b5ce3b',t:'MTc2MjI2NDM0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
